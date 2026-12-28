@@ -22,7 +22,7 @@ def suppress(d):
         ch["labels"], ch["values"] = [k[0] for k in keep], [k[1] for k in keep]
     return d
 
-EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"); CID = re.compile(r"\bPA-\d{4}-\d+", re.I)
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"); CID = re.compile(r"\bPA-\d{4}-[A-Z0-9]+", re.I)
 def scan():
     return [fn for fn in os.listdir(DATA) if (lambda t: EMAIL.search(t) or CID.search(t))(open(os.path.join(DATA, fn), encoding="utf-8").read())]
 
@@ -46,6 +46,7 @@ def export():
     if bad:
         shutil.rmtree(DATA); sys.exit("STOPPED: possible personal data found in %s - nothing published" % bad)
     for f in ("index.html", "survey1.html"): shutil.copy(os.path.join(ROOT, f), os.path.join(SITE, f))
+    shutil.copytree(os.path.join(ROOT, "dash"), os.path.join(SITE, "dash"), dirs_exist_ok=True)  # the page's own scripts and styles
     open(os.path.join(SITE, ".nojekyll"), "w").close()
     print("exported %d data files, privacy check passed" % len(os.listdir(DATA)))
 

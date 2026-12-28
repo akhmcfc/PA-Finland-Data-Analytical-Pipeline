@@ -31,12 +31,12 @@ def health():
 @bp.route('/years/available', methods=['GET'])
 def available_years():
     """Get available years"""
-    return jsonify({"available_years": [2023, 2024, 2025, 2026]})
+    return jsonify({"available_years": _year_config()["years"]})
 
 @bp.route('/year/<int:year>/dashboard', methods=['GET'])
 def year_dashboard(year):
     """Get single year dashboard data"""
-    if year not in [2023, 2024, 2025, 2026]:
+    if year not in _year_config()["years"]:
         return jsonify({"error": "Year not available"}), 404
     
     data = get_single_year_dashboard(year)
@@ -54,8 +54,9 @@ def range_dashboard():
     if start_year > end_year:
         return jsonify({"error": "start_year must be <= end_year"}), 400
     
-    if start_year < 2023 or end_year > 2026:
-        return jsonify({"error": "Year range must be 2023-2026"}), 400
+    _ys = _year_config()["years"]
+    if not _ys or start_year < min(_ys) or end_year > max(_ys):
+        return jsonify({"error": "Year range outside the available years"}), 400
     
     data = get_multi_year_dashboard(start_year, end_year)
     return jsonify(data)

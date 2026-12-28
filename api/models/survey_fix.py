@@ -1,5 +1,5 @@
 ﻿import sqlite3
-from config.config import DATABASE_FILE
+from config.config import DATABASE_FILE, BOOTCAMP_YEAR
 
 
 def _title(col):
@@ -36,6 +36,7 @@ def fix_survey(d, n):
             ch["labels"], ch["values"] = [k for k, _ in items], [v for _, v in items]
         charts.append(ch)
     d["charts"] = charts
+    d["year"] = BOOTCAMP_YEAR  # the page only shows these answers for this cohort
     if notes:
         seen = {t.get("title") for t in d.get("text_columns") or []}
         d["text_columns"] = (d.get("text_columns") or []) + [t for t in notes if t["title"] not in seen]

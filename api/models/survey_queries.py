@@ -1,9 +1,10 @@
-﻿import sqlite3
+import sqlite3
 from collections import Counter
 from datetime import date
 from config.config import DATABASE_FILE
 
-TABLES = {1: "pre_bootcamp_2026", 2: "mid_bootcamp_2026", 3: "post_bootcamp_2026"}
+from config.config import BOOTCAMP_YEAR as _Y
+TABLES = {1: f"pre_bootcamp_{_Y}", 2: f"mid_bootcamp_{_Y}", 3: f"post_bootcamp_{_Y}"}
 SKIP = {"id", "candidate_id", "submitted_at", "response_id", "created_at", "token", "landed_at"}
 LIST_HINTS = ("accept", "offer", "reject", "applied")
 SCALE_HINTS = ("level", "impact", "confidence", "rating", "score")
@@ -41,12 +42,12 @@ def _chart(col, counter, limit=15, numeric=False):
 def _window(cur, n):
     if n not in (2, 3):
         return None
-    cols = [r[1] for r in cur.execute('PRAGMA table_info("candidate_mapping_2026")')]
+    cols = [r[1] for r in cur.execute(f'PRAGMA table_info("candidate_mapping_{_Y}")')]
     a, b = "survey_%d_send_start" % n, "survey_%d_send_end" % n
     if a not in cols or b not in cols:
         return None
     today = date.today().isoformat()
-    base = "SELECT COUNT(*) FROM candidate_mapping_2026 WHERE "
+    base = f"SELECT COUNT(*) FROM candidate_mapping_{_Y} WHERE "
     return {
         "open": cur.execute(base + "%s <= ? AND %s >= ?" % (a, b), (today, today)).fetchone()[0],
         "upcoming": cur.execute(base + "%s > ?" % a, (today,)).fetchone()[0],
@@ -58,7 +59,7 @@ def get_survey_data(n):
     table = TABLES[n]
     conn = sqlite3.connect(DATABASE_FILE)
     cur = conn.cursor()
-    boot = cur.execute("SELECT COUNT(*) FROM candidate_mapping_2026").fetchone()[0]
+    boot = cur.execute(f"SELECT COUNT(*) FROM candidate_mapping_{_Y}").fetchone()[0]
     cols = [r[1] for r in cur.execute('PRAGMA table_info("%s")' % table)]
     out = {"survey": n, "responses_count": 0, "bootcampers_count": boot, "status": "no_responses",
            "window": _window(cur, n), "charts": [], "numeric": [], "text_columns": []}

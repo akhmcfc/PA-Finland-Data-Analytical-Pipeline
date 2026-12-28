@@ -7,6 +7,6 @@ class NoCache(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
 socketserver.TCPServer.allow_reuse_address = True
-with socketserver.ThreadingTCPServer(("", 8000), NoCache) as s:
+with socketserver.ThreadingTCPServer(("127.0.0.1", 8000), NoCache) as s:
     print("Serving with no-cache on http://localhost:8000")
     s.serve_forever()

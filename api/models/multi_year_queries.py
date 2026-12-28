@@ -7,9 +7,13 @@ import sqlite3
 from config.config import DATABASE_FILE
 from api.utils.translations import translate_to_english
 
+def _yc():
+    from api.models.acceptance import year_config
+    return year_config()
+
 def get_years_in_range(start_year, end_year):
     """Get list of years in range that have data"""
-    available_years = [2023, 2024, 2025, 2026]
+    available_years = _yc()["years"]
     return [y for y in available_years if start_year <= y <= end_year]
 
 def get_applicants_count(years):
@@ -37,7 +41,7 @@ def get_bootcampers_count(years):
     for year in years:
         try:
             # 2026 uses candidate_mapping_2026, others use bootcampers_{year}
-            table = 'candidate_mapping_2026' if year == 2026 else f'bootcampers_{year}'
+            table = f'candidate_mapping_{year}' if year in _yc()["live"] else f'bootcampers_{year}'
             cursor.execute(f'SELECT COUNT(*) FROM {table}')
             total += cursor.fetchone()[0]
         except:
@@ -326,9 +330,9 @@ def get_bootcamper_fields_distribution(years):
     counts = {}
     for y in years:
         claude = {}
-        if y == 2026:
+        if y in _yc()["live"]:
             try:
-                for cid, cat in cur.execute("SELECT candidate_id, category FROM field_categories_2026"):
+                for cid, cat in cur.execute("SELECT candidate_id, category FROM field_categories_%d" % y):
                     claude.setdefault(cid, []).append(cat)
             except Exception:
                 pass

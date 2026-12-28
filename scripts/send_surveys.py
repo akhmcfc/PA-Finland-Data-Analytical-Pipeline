@@ -95,7 +95,17 @@ def smtp_send(msg):
     with smtplib.SMTP(h, int(os.environ.get("PA_SMTP_PORT", "587")), timeout=30) as s:
         s.starttls(context=ssl.create_default_context()); s.login(u, p); s.send_message(msg)
 
-SENDER = smtp_send  # tests replace this
+def outlook_send(msg):
+    """Send through the Outlook desktop app already signed in on this PC (no SMTP login needed)."""
+    import win32com.client
+    ol = win32com.client.Dispatch("Outlook.Application")
+    m = ol.CreateItem(0)
+    m.To = msg["To"]; m.Subject = msg["Subject"]; m.Body = msg.get_content()
+    who = os.environ.get("PA_OUTLOOK_FROM")
+    if who: m.SentOnBehalfOfName = who
+    m.Send()
+
+SENDER = outlook_send if os.environ.get("PA_SENDER") == "outlook" else smtp_send  # tests replace this
 
 def run(c, send, mx, today=None):
     today = today or dt.date.today()
