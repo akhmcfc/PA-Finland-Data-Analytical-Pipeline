@@ -22,6 +22,17 @@ def suppress(d):
         ch["labels"], ch["values"] = [k[0] for k in keep], [k[1] for k in keep]
     return d
 
+LISTS = {"cities": "city", "high_schools": "school", "dream_universities": "university", "field_distribution": "field", "destination_distribution": "destination"}
+def suppress_dashboard(d):
+    """Survey 1 charts: never name an answer given by fewer than MIN_COUNT people.
+    Cities and schools are left out (the page counts them as not listed); the others become one grouped row."""
+    for k, name in LISTS.items():
+        rows = d.get(k) or []
+        rest = sum(r["count"] for r in rows if r["count"] < MIN_COUNT)
+        d[k] = [r for r in rows if r["count"] >= MIN_COUNT]
+        if rest and k not in ("cities", "high_schools"): d[k].append({name: "Other (single answers)", "count": rest})
+    return d
+
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"); CID = re.compile(r"\bPA-\d{4}-[A-Z0-9]+", re.I)
 def scan():
     return [fn for fn in os.listdir(DATA) if (lambda t: EMAIL.search(t) or CID.search(t))(open(os.path.join(DATA, fn), encoding="utf-8").read())]
@@ -31,10 +42,10 @@ def export():
     for fn in os.listdir(DATA): os.remove(os.path.join(DATA, fn))
     cfg = get("/api/multi-year/config"); years = cfg["years"]
     save("config.json", cfg); save("years.json", years)
-    for y in years: save("year-%d.json" % y, get("/api/multi-year/year/%d/dashboard" % y))
+    for y in years: save("year-%d.json" % y, suppress_dashboard(get("/api/multi-year/year/%d/dashboard" % y)))
     for a in years:
         for b in years:
-            if b >= a: save("range-%d-%d.json" % (a, b), get("/api/multi-year/range/dashboard?start_year=%d&end_year=%d" % (a, b)))
+            if b >= a: save("range-%d-%d.json" % (a, b), suppress_dashboard(get("/api/multi-year/range/dashboard?start_year=%d&end_year=%d" % (a, b))))
     for n in (1, 2, 3):
         d = None
         for p in ("/api/multi-year/survey/%d" % n, "/survey/%d" % n):

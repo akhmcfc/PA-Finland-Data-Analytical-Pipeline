@@ -23,7 +23,7 @@ SQLite -> publish.py -> static aggregate JSON -> public GitHub Pages site
 ## Privacy and anonymity by design
 
 - Student identity is separated from answers: candidate_mapping_* (private) links people to opaque candidate IDs; answer tables hold only the ID.
-- The public site is a static export of aggregates (scripts/publish.py): minimum group size of 2, and an automated scan that blocks the push if any email or candidate-ID pattern appears in the output.
+- The public site is a static export of aggregates (scripts/publish.py): answers given by only one person are never named (they are grouped or left out), and an automated scan that blocks the push if any email or candidate-ID pattern appears in the output.
 - Secrets (Typeform token, admin password, SMTP login) are read only from environment variables.
 - The development database and raw CSVs live only on a private machine and are git-ignored.
 

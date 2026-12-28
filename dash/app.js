@@ -13,7 +13,8 @@ const brk=s=>esc(s).replace(/\//g,'/<wbr>');
 const pct=(a,b)=>{const p=100*a/b;return p>0&&p<1?'<1%':Math.round(p)+'%'};
 const list=a=>new Intl.ListFormat('en-GB').format(a);
 const sum=a=>a.reduce((x,r)=>x+r[1],0);
-const pairs=(a,k)=>(a||[]).map(r=>[r[k],r.count]).sort((x,y)=>y[1]-x[1]);
+const grouped=l=>/^Other \(single/.test(l); // answers given by one person each, grouped when publishing
+const pairs=(a,k)=>(a||[]).map(r=>[r[k],r.count]).sort((x,y)=>grouped(x[0])-grouped(y[0])||y[1]-x[1]);
 const CAPITAL=['Helsinki','Espoo','Vantaa','Kauniainen'], HR='Helsinki region';
 const JUNK=['joista olen kiinnostunut']; // sentence fragment recorded as a university
 const UK=['Oxford','Cambridge','London School of Economics','Imperial College London',"King's College London",'University College London','Trinity College Dublin','Maynooth University','University of Manchester','University of Edinburgh','Durham University','University of Galway','University of St Andrews','University of Warwick'];
@@ -68,7 +69,7 @@ function tree(title,rows){
     const s=row.reduce((a,b)=>a+b.a,0),t=s/side;let p=0;
     row.forEach(b=>{const len=b.a/t;out.push(w>=h?{...b,x,y:y+p,w:t,h:len}:{...b,x:x+p,y,w:len,h:t});p+=len});
     if(w>=h){x+=t;w-=t}else{y+=t;h-=t}}
-  if(!rows.length)return '';const m=rows[0][1],small=rows.filter(r=>r[1]/T<.06);
+  if(!rows.length)return '';const m=Math.max(...rows.map(r=>r[1])),small=rows.filter(r=>r[1]/T<.06);
   return `<div><h3>${esc(title)}</h3><div class="tree">${out.map(b=>`<div style="left:${b.x}%;top:${100*b.y/H}%;width:${b.w}%;height:${100*b.h/H}%" title="${esc(b.l)}: ${b.n}"><p style="background:color-mix(in oklab,#F5A02A ${Math.round(18+82*b.n/m)}%,#fff)"><b>${b.n}</b><span>${brk(b.l)}</span></p></div>`).join('')}</div><p class="foot">Bigger boxes mean more bootcampers picked that field.${small.length?' Smallest: '+esc(small.map(r=>r[0]+' '+r[1]).join(', '))+'.':''}</p></div>`;
 }
 function funnel(O){
@@ -118,14 +119,14 @@ function render(){
   <div style="margin-top:56px" class="schools">${vcols('Top 10 high schools',pairs(d.high_schools,'school').slice(0,10).map(x=>({l:x[0],n:x[1],c:'var(--amber)'})),{base:A})}</div></div></section>`;
   const reg=k=>sum(unis.filter(u=>region(u[0])===k)),regs=[['UK & Ireland','--uk'],['USA & Canada','--us'],['Mainland Europe','--eu']].map(x=>({l:x[0],n:reg(x[1]),c:`var(${x[1]})`})),topReg=[...regs].sort((x,y)=>y.n-x.n)[0],mentions=regs.reduce((x,y)=>x+y.n,0);
 
-  if(unis.length){const lead=unis.filter(u=>u[1]===unis[0][1]).map(u=>u[0]),many=lead.length>1;
+  if(unis.length&&!grouped(unis[0][0])){const lead=unis.filter(u=>u[1]===unis[0][1]&&!grouped(u[0])).map(u=>u[0]),many=lead.length>1;
   h+=`<section id="plans"><div class="in"><h2>${esc(list(lead))} ${many?'are the top dream universities':'is the top dream university'}</h2>
   <p class="note">${many?'Each was named':'Named'} by ${unis[0][1]} of the ${B} students selected. They could give more than one answer, so percentages can add up to more than 100%.</p>
   <ul class="key"><li style="--c:var(--uk)"><i></i>UK &amp; Ireland</li><li style="--c:var(--us)"><i></i>USA &amp; Canada</li><li style="--c:var(--eu)"><i></i>Mainland Europe</li><li style="--c:var(--none)"><i></i>Elsewhere or not sure</li></ul>
   <div class="two">${bars('Dream university',unis,B,{show:14,color:region,foot:unis.length<allU.length?'One unclear answer left out.':''})}
   <div class="stack">${donut('Where the dream universities are',regs,pct(topReg.n,mentions),topReg.l,'Share of all mentions of the universities listed here.')}${bars('Study destination',pairs(d.destination_distribution,'destination'),B,{color:region})}</div></div>
   <div style="margin-top:56px">${tree('Field of study',pairs(d.field_distribution,'field'))}</div></div></section>`}
-  else h+=`<section><div class="in"><h2>No bootcamper plans yet</h2><p class="note">Dream universities, fields and destinations appear once bootcampers are selected.</p></div></section>`;
+  else h+=`<section><div class="in"><h2>No bootcamper plans yet</h2><p class="note">Dream universities, fields and destinations appear once there are enough answers to show.</p></div></section>`;
   h=`<div class="panel" role="tabpanel" id="p1" aria-labelledby="t1">${h}</div>`;
 
   if(!live)h+=`<div class="panel dark" role="tabpanel" id="p2" aria-labelledby="t2"><section id="during"><div class="in"><h2>No Survey 2 data for ${span(a,b)}</h2><p class="note">Survey 2 covers ${LIVE} onwards. Pick ${LIVE} to see the answers.</p></div></section></div>`;
