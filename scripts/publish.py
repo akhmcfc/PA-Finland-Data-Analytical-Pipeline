@@ -37,7 +37,7 @@ EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"); CID = re.compile(r"\bPA-\d{4}-[
 def scan():
     return [fn for fn in os.listdir(DATA) if (lambda t: EMAIL.search(t) or CID.search(t))(open(os.path.join(DATA, fn), encoding="utf-8").read())]
 
-def export():
+def export_data():
     os.makedirs(DATA, exist_ok=True)
     for fn in os.listdir(DATA): os.remove(os.path.join(DATA, fn))
     cfg = get("/api/multi-year/config"); years = cfg["years"]
@@ -56,13 +56,17 @@ def export():
     bad = scan()
     if bad:
         shutil.rmtree(DATA); sys.exit("STOPPED: possible personal data found in %s - nothing published" % bad)
+
+def export():
+    export_data()
     for f in ("index.html", "survey1.html"): shutil.copy(os.path.join(ROOT, f), os.path.join(SITE, f))
     shutil.copytree(os.path.join(ROOT, "dash"), os.path.join(SITE, "dash"), dirs_exist_ok=True)  # the page's own scripts and styles
     open(os.path.join(SITE, ".nojekyll"), "w").close()
     print("exported %d data files, privacy check passed" % len(os.listdir(DATA)))
 
 def git(*a, check=False):
-    r = subprocess.run(["git"] + list(a), cwd=SITE, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    r = subprocess.run(["git"] + list(a), cwd=SITE, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if check and r.returncode: sys.exit("git %s failed: %s" % (" ".join(a), (r.stderr or r.stdout).strip()))
     return r
 

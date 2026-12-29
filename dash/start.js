@@ -12,6 +12,7 @@ document.addEventListener('keydown',e=>{const t=e.target.closest('[role=tab]');i
 function sync(){
   const m=$('mode').value;$('gYear').hidden=m!=='single';$('gFrom').hidden=$('gTo').hidden=m!=='range';
   SEL=m==='hist'?[FIRST,LIVE-1]:m==='single'?[+$('year').value,+$('year').value]:[+$('from').value,+$('to').value];
+  $('reset').disabled=m==='single'&&+$('year').value===LAST;
 }
 const update=()=>{sync();render();scrollTo({top:0,behavior:'instant'});$('say').textContent='Showing '+span(...SEL)};
 document.addEventListener('click',e=>{

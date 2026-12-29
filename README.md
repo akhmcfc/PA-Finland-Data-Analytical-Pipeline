@@ -18,6 +18,7 @@ SQLite -> publish.py -> static aggregate JSON -> public GitHub Pages site
 - **API (Flask):** GET /api/multi-year/year/{year}/dashboard, /range/dashboard?start_year=&end_year=, /years/available, /health, plus config. The response format is a fixed contract. Applicants feed only schools and cities; bootcampers feed universities, fields, destinations and acceptance rate.
 - **Acceptance rate (api/models/acceptance.py):** computed per wave of students (by expected university start year) as offers / bootcampers, from 2026 onward. A wave counts once its Survey 3 window has closed or all its members have replied. Ranges combine only counted waves and are labelled with their real span. Earlier years show retrospective outcomes only.
 - **Survey emailing (scripts/send_surveys.py):** finds every student whose personal send window is open and emails their link. Dry-run by default, --send to send, automatic reminders (every 7 days, max 2), pause switch, opt-out, daily scheduling via Windows Task Scheduler. Sends by SMTP or through the Outlook desktop app; settings come from environment variables.
+- **Automation (scripts/auto_update.py):** run by Windows Task Scheduler with pythonw, so no window opens. `update` (every 15 minutes) fetches replies, rebuilds the group totals, runs the privacy scan and pushes the data files only if they changed. `mail` (daily) fetches replies and sends the emails that are due. A failed step leaves the site on its last good data. Survey answers are published only once at least two more people have replied, so a single reply cannot be read from the change history.
 - **Dashboard (index.html, dash/):** pick a single year, a year range or the historical years; the data summary always comes first. Survey tabs appear for single years, and ranges show the basic charts on one page. Offers from before the first tracked year are pooled; tracked years show only their own Survey 3 results. survey1.html is the earlier Chart.js version.
 
 ## Privacy and anonymity by design
@@ -54,6 +55,7 @@ Python, Flask, SQLite, Typeform API, vanilla JavaScript, Chart.js 3.9, GitHub Pa
 - `ADMIN_PASSWORD`: password for the admin endpoints. If unset, a random one is generated, so admin routes stay locked.
 - `PA_SMTP_HOST`, `PA_SMTP_PORT`, `PA_SMTP_USER`, `PA_SMTP_PASS`, `PA_FROM`: mailbox settings for survey emails.
 - `PA_SENDER`, `PA_OUTLOOK_FROM`: set `PA_SENDER=outlook` to send through classic Outlook on Windows (needs pywin32), optionally on behalf of a shared mailbox.
+- `PA_MIN_NEW`: how many new replies are needed before survey answers are published automatically (default 2).
 - `PA_REMIND_DAYS`, `PA_MAX_REMINDERS`: reminder spacing (default 7 days) and limit (default 2).
 - `PA_HOST`, `PA_DEBUG`: the API listens on 127.0.0.1 only unless `PA_HOST` is set; debug mode is off unless `PA_DEBUG=1`.
 

@@ -134,7 +134,7 @@ def get_bootcamper_dream_universities(years):
             for uni in found:
                 uni_count[uni] = uni_count.get(uni, 0) + 1
     conn.close()
-    sorted_unis = sorted(uni_count.items(), key=lambda x: x[1], reverse=True)
+    sorted_unis = sorted(uni_count.items(), key=lambda x: (-x[1], x[0]))  # ties by name, so the order never changes between runs
     return [{"university": uni, "count": count} for uni, count in sorted_unis[:20]]
 
 def get_bootcamper_fields_distribution(years):

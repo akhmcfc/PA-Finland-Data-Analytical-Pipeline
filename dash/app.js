@@ -109,7 +109,7 @@ function render(){
   if(!one){$('caps').innerHTML=$('tabs').innerHTML='';$('main').innerHTML=basics(P);grow();return}
   const live=!!P.fresh,H=P.past,A=d.applicants_count,B=d.bootcampers_count;
   const cities=pairs(d.cities,'city'),allU=pairs(d.dream_universities,'university'),unis=allU.filter(u=>!JUNK.includes(u[0]));
-  const tab=(i,w,q)=>`<button type="button" role="tab" id="t${i}" aria-controls="p${i}" aria-selected="${i===TAB}" tabindex="${i===TAB?0:-1}"><b>Survey ${i}</b><span class="w">${w}</span><span class="q">${q}</span></button>`;
+  const tab=(i,w,q)=>`<button type="button" role="tab" id="t${i}" aria-controls="p${i}" aria-selected="${i===TAB}" tabindex="${i===TAB?0:-1}"><span class="n" aria-hidden="true">${i}</span><b>Survey ${i}</b><span class="w">${w}</span><span class="q">${q}</span></button>`;
   $('tabs').innerHTML=tab(1,'Before the bootcamp',A+' applicants')+tab(2,'During applications',!live?'From '+LIVE:s2.responses_count?s2.responses_count+' of '+s2.bootcampers_count+' replied':'No replies yet')+tab(3,'After offers',H?H.with_offer+' past offers':P.fresh&&P.fresh.responses?P.fresh.responses+' replied':'No replies yet');
 
   const cap=sum(cities.filter(c=>CAPITAL.includes(c[0]))),named=cities.filter(c=>c[0]!=='Not specified'),shown=named.slice(0,10);
