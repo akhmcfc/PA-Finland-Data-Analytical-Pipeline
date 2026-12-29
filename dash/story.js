@@ -8,7 +8,6 @@ const STAGE=(()=>{
   let W=0,H=0,D=1,scenes=[],cur=-1,labels=[],land=null,landA=0,labA=0,wait=0,raf=0,last=0,inView=true;
   const rnd=i=>{const v=Math.sin(i*127.1+3.7)*43758.5453;return v-Math.floor(v)};
   const dots=Array.from({length:MAX},(_,i)=>({x:0,y:0,vx:0,vy:0,r:0,a:0,c:[...INK],t:{x:0,y:0,r:0,a:0,c:INK},k:.045+.05*rnd(i),d:rnd(i+999)}));
-  const mouse={x:-1e4,y:-1e4,on:false};
 
   /* layouts: each returns {t:[targets], l:[labels], land} */
   const wide=()=>W>820;
@@ -47,7 +46,7 @@ const STAGE=(()=>{
     if(off>0){blob(off,ax,ay,s).forEach(p=>t.push({x:p[0],y:p[1],r:s*.42,c:GREY,a:1}));l.push({x:ax,y:ay+rad(off,s)+z+6,s:off+' not on',b:1,z},{x:ax,y:ay+rad(off,s)+2*z+9,s:'the map',b:1,z})}
     return{t,l,land:{x:ox,y:oy,k}};
   }
-  const cap=(h,p,first)=>`<div class="cap"><div class="in"><div class="txt"><h2>${h}</h2><p>${p}</p>${first?'<a href="#main" data-skip>Skip to the charts</a>':''}</div></div></div>`;
+  const cap=(h,first)=>`<div class="cap"><div class="in"><div class="txt"><h2>${h}</h2>${first?'<a href="#main" data-skip>Skip to the charts</a>':''}</div></div></div>`;
   const lower=s=>s.replace('/',' or ');
 
   function build(tab,P){
@@ -55,32 +54,32 @@ const STAGE=(()=>{
     if(tab===1){
       const cities=pairs(d.cities,'city'),capN=sum(cities.filter(c=>CAPITAL.includes(c[0]))),onMap=sum(cities.filter(c=>MAP.at[place(c[0])])),dest=pairs(d.destination_distribution,'destination'),unsure=dest.length&&/^Not sure/.test(dest[0][0]);
       scenes=[
-       {bg:'gold',h:`${A} students applied.<br>${B} got a place.`,p:`Every dot is one applicant${a===b?' to the '+a+' bootcamp':' from '+a+' to '+b}. The dark ones got in. Keep scrolling and watch them move.`,f(){const g=grid(A,box());return{t:g.p.map((p,i)=>({x:p[0],y:p[1],r:g.s*.4,c:i<B?INK:WHITE,a:1})),l:[]}}},
-       ...(!onMap?[]:[{bg:'ink',h:`${pct(capN,A)} live in the Helsinki region`,p:`Every dot has flown home. ${A-onMap} are abroad, in smaller places or have no city listed. Towns close together are nudged apart so you can see them.`,f:()=>finland(cities,A)}]),
-       ...(!dest.length||grouped(dest[0][0])?[]:[{bg:'white',h:unsure?'"Not sure" is the most common destination':`${esc(dest[0][0])} is the top destination`,p:`Now each dot is one answer from the ${B} who got in. They could pick more than one place.`,f:()=>{const m=dest.slice(0,wide()?7:4),r=sum(dest.slice(m.length));const g=m.map(x=>({n:x[1],l:x[0].replace(' / Anywhere abroad',''),c:()=>RC[region(x[0])]}));if(r)g.push({n:r,l:'Others',c:()=>NOc});return stacks(g,box(),34)}}])];
+       {bg:'gold',h:`${A} students applied.<br>${B} got a place.`,f(){const g=grid(A,box());return{t:g.p.map((p,i)=>({x:p[0],y:p[1],r:g.s*.4,c:i<B?INK:WHITE,a:1})),l:[]}}},
+       ...(!onMap?[]:[{bg:'ink',h:`${pct(capN,A)} live in the Helsinki region`,f:()=>finland(cities,A)}]),
+       ...(!dest.length||grouped(dest[0][0])?[]:[{bg:'white',h:unsure?'"Not sure" is the most common destination':`${esc(dest[0][0])} is the top destination`,f:()=>{const m=dest.slice(0,wide()?7:4),r=sum(dest.slice(m.length));const g=m.map(x=>({n:x[1],l:x[0].replace(' / Anywhere abroad',''),c:()=>RC[region(x[0])]}));if(r)g.push({n:r,l:'Others',c:()=>NOc});return stacks(g,box(),34)}}])];
     }else if(tab===2&&!P.fresh){
-      scenes=[{bg:'ink',h:`No Survey 2 data for ${span(a,b)}`,p:`Survey 2 covers ${LIVE} onwards. Pick ${LIVE} to see the answers. The faded dots are the ${B} bootcampers from ${span(a,b)}.`,f(){const g=grid(B,box(),58);return{t:g.p.map(p=>({x:p[0],y:p[1],r:g.s*.39,c:GREY,a:.35})),l:[]}}}];
+      scenes=[{bg:'ink',h:`No Survey 2 data for ${span(a,b)}`,f(){const g=grid(B,box(),58);return{t:g.p.map(p=>({x:p[0],y:p[1],r:g.s*.39,c:GREY,a:.35})),l:[]}}}];
     }else if(tab===2&&!rep){
-      scenes=[{bg:'ink',h:`No Survey 2 replies for ${b} yet`,p:`Answers appear here as the ${B} bootcampers reply.`,f(){const g=grid(B,box(),58);return{t:g.p.map(p=>({x:p[0],y:p[1],r:g.s*.39,c:GREY,a:.35})),l:[]}}}];
+      scenes=[{bg:'ink',h:`No Survey 2 replies for ${b} yet`,f(){const g=grid(B,box(),58);return{t:g.p.map(p=>({x:p[0],y:p[1],r:g.s*.39,c:GREY,a:.35})),l:[]}}}];
     }else if(tab===2){
       const C=k=>{const c=s2.charts.find(x=>x.key===k)||{labels:[],values:[]},r=c.labels.map((l,i)=>[l,c.values[i]]),o=r.find(x=>/^Other \(single/.test(x[0]));return{r:r.filter(x=>x!==o),o:o?o[1]:0}};
       const can=s2.bootcampers_count-rep,later=s2.window?s2.window.upcoming:0,big=C('biggest_challenge'),dst=C('changed_destination'),uni=C('changed_universities'),lead=uni.r.filter(x=>x[1]===uni.r[0][1]).map(x=>x[0]);
       const g=(q,o)=>[...q.r.map((x,i)=>({n:x[1],l:x[0].replace('/',' / '),c:()=>i?WHITE:GOLD})),...(q.o?[{n:q.o,l:o,c:()=>GREY}]:[])];
       scenes=[
-       {bg:'ink',h:`${rep} of ${rep+can+later} bootcampers have replied`,p:`${can} more can answer now, and the survey opens later for the other ${later}. ${a>=LIVE?'':'Survey 2 covers '+LIVE+' onwards.'}`,f:()=>stacks([{n:rep,l:'Replied',c:()=>GOLD},{n:can,l:'Can reply now',c:()=>WHITE},{n:later,l:'Opens later',c:()=>GREY}],box(),56)},
-       ...(!big.r.length?[]:[{bg:'ink',h:`${esc(lower(big.r[0][0]))} is the most common challenge`,p:`${big.r[0][1]} of ${rep} replies named it. That's an early signal, not a firm result.`,f:()=>stacks(g(big,'Other, once each'),box(),74)}]),
-       ...(!dst.r.length?[]:[{bg:'ink',h:/^No$/i.test(dst.r[0][0])?`${dst.r[0][1]} of ${rep} haven't changed where they want to study`:`${esc(dst.r[0][0])} is the most common answer on changing destination`,p:'The rest are unsure or gave a different answer.',f:()=>stacks(g(dst,'Something else'),box(),74)}]),
-       ...(!lead.length?[]:[{bg:'ink',h:`${esc(list(lead))} lead${lead.length>1?'':'s'} the changed universities`,p:`Each dot is one answer, and people could name several.${uni.o?` ${uni.o} more were named only once.`:''}`,f:()=>{const m=uni.r.slice(0,wide()?9:5),o=sum(uni.r.slice(m.length));return stacks([...m.map(x=>({n:x[1],l:x[0],c:()=>x[1]===uni.r[0][1]?GOLD:WHITE})),...(o?[{n:o,l:'Others',c:()=>GREY}]:[])],box(),64)}}])];
+       {bg:'ink',h:`${rep} of ${rep+can+later} bootcampers have replied`,f:()=>stacks([{n:rep,l:'Replied',c:()=>GOLD},{n:can,l:'Can reply now',c:()=>WHITE},{n:later,l:'Opens later',c:()=>GREY}],box(),56)},
+       ...(!big.r.length?[]:[{bg:'ink',h:`${esc(lower(big.r[0][0]))} is the most common challenge`,f:()=>stacks(g(big,'Other, once each'),box(),74)}]),
+       ...(!dst.r.length?[]:[{bg:'ink',h:/^No$/i.test(dst.r[0][0])?`${dst.r[0][1]} of ${rep} haven't changed where they want to study`:`${esc(dst.r[0][0])} is the most common answer on changing destination`,f:()=>stacks(g(dst,'Something else'),box(),74)}]),
+       ...(!lead.length?[]:[{bg:'ink',h:`${esc(list(lead))} lead${lead.length>1?'':'s'} the changed universities`,f:()=>{const m=uni.r.slice(0,wide()?9:5),o=sum(uni.r.slice(m.length));return stacks([...m.map(x=>({n:x[1],l:x[0],c:()=>x[1]===uni.r[0][1]?GOLD:WHITE})),...(o?[{n:o,l:'Others',c:()=>GREY}]:[])],box(),64)}}])];
     }else{
-      const O=P.past,F=P.fresh,N=O&&O.bootcampers,best=O&&[...O.years].sort((x,y)=>y.with_offer-x.with_offer)[0],ask=F?` The ${F.span} results come after these.`:'';
+      const O=P.past,F=P.fresh,N=O&&O.bootcampers,best=O&&[...O.years].sort((x,y)=>y.with_offer-x.with_offer)[0];
       const kind=(i,q)=>i<q.with_offer?GOLD:i<q.responses?WHITE:null;
       scenes=!O?[]:[
-       {bg:'green',h:`${O.with_offer} of the ${O.responses} who replied got an offer abroad`,p:`Each dot is a bootcamper from ${P.pastSpan}. Gold got an offer, white replied without one, and faded dots didn't reply.${ask}`,f(){const g=grid(N,box(),58);return{t:g.p.map((p,i)=>({x:p[0],y:p[1],r:g.s*.39,c:kind(i,O)||MIST,a:kind(i,O)?1:.28})),l:[]}}},
-       {bg:'green',h:O.years.length>1?`${best.year} had the most offers: ${best.with_offer}`:`${best.with_offer} offer${best.with_offer===1?'':'s'} from ${best.responses} replies in ${best.year}`,p:O.years.length>1?O.years.map(y=>`${y.year}: ${y.with_offer} offer${y.with_offer===1?'':'s'} from ${y.responses} replies.`).join(' '):'Only people who replied can be counted.',f(){const r=stacks(O.years.map(q=>({n:q.bootcampers,v:q.with_offer+(q.with_offer===1?' offer':' offers'),l:q.year+'',c:i=>kind(i,q)||MIST})),box(),46);let j=0;O.years.forEach(q=>{for(let i=0;i<q.bootcampers;i++)r.t[j++].a=i<q.responses?1:.28});return r}},
-       {bg:'green',h:O.studying_abroad?`${O.studying_abroad} ${O.studying_abroad===1?'says they are':'say they are'} studying abroad now`:'None report studying abroad yet',p:'Only people who replied can be counted, so the real number could be higher.',f(){const g=grid(N,box(),58),big=O.studying_abroad?grid(O.studying_abroad,box(),wide()?190:110):null;return{t:g.p.map((p,i)=>big&&i<O.studying_abroad?{x:big.p[i][0],y:big.p[i][1],r:big.s*.42,c:GOLD,a:1}:{x:p[0],y:p[1],r:g.s*.12,c:MIST,a:.3}),l:[]}}}];
-      if(F)scenes.push({bg:'ink',h:F.rate?`${F.span} acceptance rate: ${F.rate}`:F.responses?`${F.responses} of ${F.bootcampers} have replied to Survey 3`:`${F.span} results are still to come`,p:F.rate?esc(F.note):F.responses?`The ${F.span} acceptance rate appears once everyone has replied or the survey has closed.`:`These are the ${F.bootcampers} bootcampers from ${F.span}. None have replied to Survey 3 yet, so there's no acceptance rate. It will use only their own answers.`,f(){const g=grid(F.bootcampers,box(),74);return{t:g.p.map((p,i)=>({x:p[0],y:p[1],r:g.s*.39,c:kind(i,{with_offer:F.done?F.with_offer:0,responses:F.responses})||MIST,a:i<F.responses?1:.4})),l:[]}}});
+       {bg:'green',h:`${O.with_offer} of the ${O.responses} who replied got an offer abroad`,f(){const g=grid(N,box(),58);return{t:g.p.map((p,i)=>({x:p[0],y:p[1],r:g.s*.39,c:kind(i,O)||MIST,a:kind(i,O)?1:.28})),l:[]}}},
+       {bg:'green',h:O.years.length>1?`${best.year} had the most offers: ${best.with_offer}`:`${best.with_offer} offer${best.with_offer===1?'':'s'} from ${best.responses} replies in ${best.year}`,f(){const r=stacks(O.years.map(q=>({n:q.bootcampers,v:q.with_offer+(q.with_offer===1?' offer':' offers'),l:q.year+'',c:i=>kind(i,q)||MIST})),box(),46);let j=0;O.years.forEach(q=>{for(let i=0;i<q.bootcampers;i++)r.t[j++].a=i<q.responses?1:.28});return r}},
+       {bg:'green',h:O.studying_abroad?`${O.studying_abroad} ${O.studying_abroad===1?'says they are':'say they are'} studying abroad now`:'None report studying abroad yet',f(){const g=grid(N,box(),58),big=O.studying_abroad?grid(O.studying_abroad,box(),wide()?190:110):null;return{t:g.p.map((p,i)=>big&&i<O.studying_abroad?{x:big.p[i][0],y:big.p[i][1],r:big.s*.42,c:GOLD,a:1}:{x:p[0],y:p[1],r:g.s*.12,c:MIST,a:.3}),l:[]}}}];
+      if(F)scenes.push({bg:'ink',h:F.rate?`${F.span} acceptance rate: ${F.rate}`:F.responses?`${F.responses} of ${F.bootcampers} have replied to Survey 3`:`${F.span} results are still to come`,f(){const g=grid(F.bootcampers,box(),74);return{t:g.p.map((p,i)=>({x:p[0],y:p[1],r:g.s*.39,c:kind(i,{with_offer:F.done?F.with_offer:0,responses:F.responses})||MIST,a:i<F.responses?1:.4})),l:[]}}});
     }
-    $('caps').innerHTML=scenes.map((s,i)=>cap(s.h,s.p,!i)).join('');cur=-1;track();
+    $('caps').innerHTML=scenes.map((s,i)=>cap(s.h,!i)).join('');cur=-1;track();
   }
   function go(i){
     cur=i;const s=scenes[i],o=s.f();[...$('caps').children].forEach((c,k)=>c.classList.toggle('now',k===i));
@@ -100,7 +99,6 @@ const STAGE=(()=>{
         const e=Math.min(1,.12*dt);q.r+=(t.r-q.r)*e;q.a+=(t.a-q.a)*e;for(let j=0;j<3;j++)q.c[j]+=(t.c[j]-q.c[j])*e;
         if(Math.abs(t.x-q.x)+Math.abs(t.y-q.y)>.3||Math.abs(q.vx)+Math.abs(q.vy)>.05||Math.abs(t.a-q.a)>.01||Math.abs(t.r-q.r)>.05)busy=true;
       }
-      if(mouse.on&&!calm.matches){const dx=q.x-mouse.x,dy=q.y-mouse.y,m=dx*dx+dy*dy;if(m<8100&&m>.01){const v=Math.sqrt(m),f=(1-v/90)*4.2*dt;q.vx+=dx/v*f;q.vy+=dy/v*f;busy=true}}
       const z=Math.pow(.76,dt);q.vx*=z;q.vy*=z;q.x+=q.vx*dt;q.y+=q.vy*dt;
     });
     const la=landOn?1:0;landA+=(la-landA)*(calm.matches?1:Math.min(1,.09*dt));if(Math.abs(la-landA)>.01)busy=true;
@@ -125,8 +123,6 @@ const STAGE=(()=>{
     if(n!==cur)go(n);const r=story.getBoundingClientRect(),q=Math.max(0,Math.min(1,-r.top/(r.height-innerHeight)));document.documentElement.style.setProperty('--p',q.toFixed(3));
   }
   addEventListener('scroll',track,{passive:true});addEventListener('resize',()=>{size();track()});
-  story.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;mouse.on=true;kick()});
-  story.addEventListener('pointerleave',()=>{mouse.on=false});
   story.addEventListener('click',e=>{if(calm.matches||e.target.closest('a'))return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;dots.forEach(q=>{const dx=q.x-x,dy=q.y-y,v=Math.hypot(dx,dy)||1,f=Math.max(0,1-v/420)*34;q.vx+=dx/v*f;q.vy+=dy/v*f});kick()});
   new IntersectionObserver(e=>{inView=e[0].isIntersecting;if(inView)kick()}).observe(cv);
   document.fonts&&document.fonts.ready.then(()=>{if(cur>=0)go(cur)});

@@ -31,5 +31,4 @@ $('mode').onchange=$('year').onchange=update;
 $('from').onchange=()=>{if(+$('from').value>+$('to').value)$('to').value=$('from').value;update()};
 $('to').onchange=()=>{if(+$('to').value<+$('from').value)$('from').value=$('to').value;update()};
 $('reset').onclick=()=>{reset();update()};
-$('foot').textContent=(PA.updated?'Published '+PA.updated+'. ':'Live from the local database. ')+'Group totals only, never individual answers. Map outline: Natural Earth.';
 sync();render();

@@ -34,9 +34,17 @@ def _chart(col, counter, limit=15, numeric=False):
     if numeric:
         items.sort(key=lambda kv: float(kv[0]))
     else:
-        items.sort(key=lambda kv: -kv[1])
+        items.sort(key=lambda kv: (-kv[1], kv[0]))
         items = items[:limit]
     return {"key": col, "title": _title(col), "labels": [k for k, _ in items], "values": [v for _, v in items]}
+
+
+def _choice_columns(cur):
+    """Questions answered by picking from a list, as saved by typeform_sync.py. These always get a chart."""
+    try:
+        return {r[0] for r in cur.execute("SELECT column_name FROM survey_field_map WHERE kind IS NULL OR kind <> 'text'")}
+    except sqlite3.Error:
+        return set()
 
 
 def _window(cur, n):
@@ -76,6 +84,7 @@ def get_survey_data(n):
         return out
     out["status"] = "complete" if resp >= boot else "in_progress"
 
+    choice = _choice_columns(cur)
     for col in cols:
         if col.lower() in SKIP or col.lower().endswith("_raw"):
             continue
@@ -94,6 +103,11 @@ def get_survey_data(n):
         elif is_bool:
             cnt = Counter("Yes" if str(v).strip().lower() in ("1", "true") else "No" for v in vals)
             out["charts"].append(_chart(col, cnt))
+        elif col in choice:
+            cnt = Counter()
+            for v in vals:  # several picks are saved as "A | B"; each person counts once per answer
+                cnt.update({_label(p) for p in str(v).split(" | ") if p.strip()})
+            out["charts"].append(_chart(col, cnt, limit=None))
         elif any(h in col.lower() for h in LIST_HINTS):
             items = []
             for v in vals:
