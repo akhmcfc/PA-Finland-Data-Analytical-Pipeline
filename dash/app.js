@@ -42,7 +42,7 @@ function map(cities,A){
   return `<div class="map"><svg viewBox="0 -4 ${MAP.w} ${MAP.h+44}" role="img" aria-label="Map of Finland with a circle for each city, sized by applicants. ${esc(r.slice(0,4).map(x=>x[0]+' '+x[1]).join(', '))}."><path d="${MAP.d}"/>${g.join('')}</svg></div>`;
 }
 const dots=n=>`<span class="d" aria-hidden="true">${'<i></i>'.repeat(n)}</span>`;
-const TITLES={biggest_challenge:'Biggest challenge',changed_destination:'Changed destination',changed_universities:'Changed universities',changed_major:'Changed major',resources_used:'Resources used'};
+const TITLES={biggest_challenge:'Biggest challenge',changed_destination:'Changed destination',changed_universities:'Universities considered now',changed_major:'Majors considered now',resources_used:'Resources used'};
 const units=c=>!c.rows.length?`<p class="foot">${c.o?'No repeated answers yet.':'No answers yet.'}</p>`:`<ul class="units">${c.rows.map(r=>`<li><span>${brk(r[0])}</span>${dots(r[1])}<b>${r[1]}</b></li>`).join('')}</ul>`;
 
 function outcomes(H,head){
@@ -52,7 +52,7 @@ function outcomes(H,head){
   <ul class="coh">${H.years.map(y=>`<li><span class="y">${y.year}</span><span class="d" aria-hidden="true">${c(y.with_offer,'o')}${c(y.responses-y.with_offer,'')}${c(y.bootcampers-y.responses,'x')}</span><span class="s"><b>${y.with_offer} offer${y.with_offer===1?'':'s'}</b> from ${y.responses} replies, out of ${y.bootcampers} bootcampers. ${y.studying_abroad||'None'} studying abroad.</span></li>`).join('')}</ul>`;
 }
 function donut(title,parts,big,small){
-  const T=parts.reduce((x,p)=>x+p.n,0),R=80,C=2*Math.PI*R,live=parts.filter(p=>p.n),gap=live.length>1?3:0;let o=0;
+  const T=parts.reduce((x,p)=>x+(p.out?0:p.n),0),R=80,C=2*Math.PI*R,live=parts.filter(p=>p.n&&!p.out),gap=live.length>1?3:0;let o=0;
   const arcs=live.map(p=>{const L=C*p.n/T,s=`<circle cx="105" cy="105" r="${R}" fill="none" stroke="${p.c}" stroke-width="32" stroke-dasharray="${Math.max(1,L-gap).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-o).toFixed(2)}" transform="rotate(-90 105 105)"><title>${esc(p.l)}: ${p.n} of ${T} (${pct(p.n,T)})</title></circle>`;o+=L;return s}).join('');
   return `<div><h3>${esc(title)}</h3><div class="donut"><svg viewBox="0 0 210 210" aria-hidden="true">${arcs}<text class="big" x="105" y="114">${big}</text><text class="sm" x="105" y="134">${esc(small)}</text></svg><ul>${parts.map(p=>`<li><i style="background:${p.c}"></i><span>${esc(p.l)}</span><b>${p.n}</b></li>`).join('')}</ul></div></div>`;
 }
@@ -71,6 +71,13 @@ function tree(title,rows){
     if(w>=h){x+=t;w-=t}else{y+=t;h-=t}}
   if(!rows.length)return '';const m=Math.max(...rows.map(r=>r[1]));
   return `<div><h3>${esc(title)}</h3><div class="tree">${out.map(b=>`<div style="left:${b.x}%;top:${100*b.y/H}%;width:${b.w}%;height:${100*b.h/H}%" title="${esc(b.l)}: ${b.n}"><p style="background:color-mix(in oklab,#F5A02A ${Math.round(18+82*b.n/m)}%,#fff)"><b>${b.n}</b><span>${brk(b.l)}</span></p></div>`).join('')}</div></div>`;
+}
+/* Survey 1 against Survey 2, person by person: who changed their plans */
+function changes(list){
+  const N={universities:'their universities',majors:'their major'},rows=(list||[]).filter(x=>N[x.key]&&x.changed+x.same);
+  if(!rows.length)return '';
+  return `<section id="changed"><div class="in"><h2>How many changed their plans since Survey 1</h2><div class="two">${rows.map(x=>{const T=x.changed+x.same;
+    return donut(`${x.changed} of ${T} changed ${N[x.key]}`,[{l:'Changed',n:x.changed,c:'var(--gold)'},{l:'Same as before',n:x.same,c:'#fff'},...(x.unclear?[{l:"Can't be compared",n:x.unclear,c:'#7D8994',out:true}]:[])],pct(x.changed,T),'changed')}).join('')}</div></div></section>`;
 }
 function funnel(O){
   const R=[['Joined the bootcamp',O.bootcampers,'var(--ink)'],['Replied later',O.responses,'#8A949E'],['Got an offer abroad',O.with_offer,'var(--eu)'],['Studying abroad now',O.studying_abroad,'#5DB5A8']];
@@ -131,13 +138,13 @@ function render(){
   if(!live)h+=`<div class="panel dark" role="tabpanel" id="p2" aria-labelledby="t2"><section id="during"><div class="in"><h2>No Survey 2 data for ${span(a,b)}</h2></div></section></div>`;
   else if(!s2.responses_count)h+=`<div class="panel dark" role="tabpanel" id="p2" aria-labelledby="t2"><section id="during"><div class="in"><h2>No Survey 2 replies for ${b} yet</h2></div></section></div>`;
   else{
-    const n=s2.responses_count,ch=s2.charts.map(c=>{const r=c.labels.map((l,i)=>[l,c.values[i]]),o=r.find(x=>/^Other \(single/.test(x[0]));return{key:c.key,title:c.title,rows:r.filter(x=>x!==o),o:o?o[1]:0}});
+    const n=s2.responses_count,ch=s2.charts.map(c=>{const r=c.labels.map((l,i)=>[l,c.values[i]]),o=r.find(x=>/^Other \(single/.test(x[0]));return{key:c.key,title:TITLES[c.key]||c.title,rows:r.filter(x=>x!==o),o:o?o[1]:0}});
     const by=k=>ch.find(c=>c.key===k)||{title:TITLES[k],rows:[],o:0},big=by('biggest_challenge'),dest=by('changed_destination'),uni=by('changed_universities'),cl=['var(--gold)','#fff','#7D8994'];
-    h+=`<div class="panel dark" role="tabpanel" id="p2" aria-labelledby="t2"><section id="during"><div class="in"><div class="wide" style="align-items:center"><div><h2>Every Survey 2 answer so far</h2></div>
+    h+=`<div class="panel dark" role="tabpanel" id="p2" aria-labelledby="t2">${changes(s2.changes)}<section id="during"><div class="in"><div class="wide" style="align-items:center"><div><h2>Every Survey 2 answer so far</h2></div>
     ${donut('Who has replied',[{l:'Replied',n,c:cl[0]},{l:'Can reply now',n:s2.bootcampers_count-n,c:cl[1]},{l:'Survey opens later',n:s2.window?s2.window.upcoming:0,c:cl[2]}],n,'replies')}</div>
     <div class="two"><div class="wide1"><h3>Biggest challenge</h3>${units(big)}</div>
     ${!dest.rows.length?`<div><h3>Changed their study destination?</h3>${units(dest)}</div>`:donut('Changed their study destination?',[...dest.rows.map((x,i)=>({l:x[0],n:x[1],c:cl[i%3]})),...(dest.o?[{l:'Something else',n:dest.o,c:cl[2]}]:[])],dest.rows[0][1],'said '+dest.rows[0][0].toLowerCase())}</div>
-    <div style="margin-top:56px">${!uni.rows.length?`<h3>Changed universities</h3>${units(uni)}`:uni.rows.length>10?bars('Changed universities',uni.rows,n,{show:20,color:()=>'--gold'}):vcols('Changed universities',uni.rows.map(x=>({l:x[0],n:x[1]})),{h:170,base:n,color:()=>'--gold'})}</div>
+    <div style="margin-top:56px">${!uni.rows.length?`<h3>${uni.title}</h3>${units(uni)}`:uni.rows.length>10?bars(uni.title,uni.rows,n,{show:20,color:()=>'--gold'}):vcols(uni.title,uni.rows.map(x=>({l:x[0],n:x[1]})),{h:170,base:n,color:()=>'--gold'})}</div>
     <div class="two">${['changed_major','resources_used'].map(k=>`<div><h3>${esc(by(k).title)}</h3>${units(by(k))}</div>`).join('')}</div></div></section></div>`;
   }
   h+='<div class="panel" role="tabpanel" id="p3" aria-labelledby="t3">';

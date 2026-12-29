@@ -95,6 +95,7 @@ h3{font-size:1.1rem;font-weight:700;margin-bottom:12px}
 .units b{text-align:right}
 .wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px 64px;align-items:end}
 .wide1 .d i{width:26px;height:26px}.wide1 .units li{padding:12px 0;font-size:1.1rem}.wide1 .d{gap:6px}
+#p2 section{border-color:#3A434D}
 /* outcomes */
 .coh{margin-top:12px}
 .coh li{display:grid;grid-template-columns:4em minmax(0,1fr) minmax(0,21em);gap:12px 32px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}

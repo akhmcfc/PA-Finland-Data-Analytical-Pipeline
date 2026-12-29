@@ -19,7 +19,7 @@ def hold(old, new):
         a, b = json.loads(old[f]), json.loads(new[f])
         more = (b.get("responses_count") or 0) - (a.get("responses_count") or 0)
         same_cohort = a.get("year", b.get("year")) == b.get("year")
-        if same_cohort and more < MIN_NEW and (more or a.get("charts") != b.get("charts")):
+        if same_cohort and more < MIN_NEW and (more or any(a.get(k) != b.get(k) for k in ("charts", "changes"))):
             return "survey %d: %d new, waiting for %d" % (n, more, MIN_NEW)
 
 def update():

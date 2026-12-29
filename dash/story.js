@@ -69,7 +69,7 @@ const STAGE=(()=>{
        {bg:'ink',h:`${rep} of ${rep+can+later} bootcampers have replied`,f:()=>stacks([{n:rep,l:'Replied',c:()=>GOLD},{n:can,l:'Can reply now',c:()=>WHITE},{n:later,l:'Opens later',c:()=>GREY}],box(),56)},
        ...(!big.r.length?[]:[{bg:'ink',h:`${esc(lower(big.r[0][0]))} is the most common challenge`,f:()=>stacks(g(big,'Other, once each'),box(),74)}]),
        ...(!dst.r.length?[]:[{bg:'ink',h:/^No$/i.test(dst.r[0][0])?`${dst.r[0][1]} of ${rep} haven't changed where they want to study`:`${esc(dst.r[0][0])} is the most common answer on changing destination`,f:()=>stacks(g(dst,'Something else'),box(),74)}]),
-       ...(!lead.length?[]:[{bg:'ink',h:`${esc(list(lead))} lead${lead.length>1?'':'s'} the changed universities`,f:()=>{const m=uni.r.slice(0,wide()?9:5),o=sum(uni.r.slice(m.length));return stacks([...m.map(x=>({n:x[1],l:x[0],c:()=>x[1]===uni.r[0][1]?GOLD:WHITE})),...(o?[{n:o,l:'Others',c:()=>GREY}]:[])],box(),64)}}])];
+       ...(!lead.length?[]:[{bg:'ink',h:`${esc(list(lead))} ${lead.length>1?'are':'is'} considered most now`,f:()=>{const m=uni.r.slice(0,wide()?9:5),o=sum(uni.r.slice(m.length));return stacks([...m.map(x=>({n:x[1],l:x[0],c:()=>x[1]===uni.r[0][1]?GOLD:WHITE})),...(o?[{n:o,l:'Others',c:()=>GREY}]:[])],box(),64)}}])];
     }else{
       const O=P.past,F=P.fresh,N=O&&O.bootcampers,best=O&&[...O.years].sort((x,y)=>y.with_offer-x.with_offer)[0];
       const kind=(i,q)=>i<q.with_offer?GOLD:i<q.responses?WHITE:null;

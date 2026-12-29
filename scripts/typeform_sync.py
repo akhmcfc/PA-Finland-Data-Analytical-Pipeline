@@ -112,6 +112,22 @@ def ingest_response(conn, year, survey, form_id, resp):
     return "saved"
 
 
+def save_choices(conn, form_id):
+    """Keep the options each question offers, so answers from different surveys can be compared fairly."""
+    r = requests.get("%s/%s" % (API, form_id), headers={"Authorization": "Bearer " + token()}, timeout=30)
+    r.raise_for_status()
+    fmap = dict(conn.execute("select ref, column_name from survey_field_map where form_id=?", (form_id,)).fetchall())
+    rows, todo = set(), list(r.json().get("fields", []))
+    while todo:
+        f = todo.pop(); p = f.get("properties") or {}; todo += p.get("fields") or []
+        if f.get("ref") in fmap:
+            rows |= {(form_id, fmap[f["ref"]], c["label"]) for c in p.get("choices") or [] if c.get("label")}
+    if rows:
+        conn.execute("create table if not exists survey_choices (form_id text, column_name text, label text)")
+        conn.execute("delete from survey_choices where form_id=?", (form_id,))
+        conn.executemany("insert into survey_choices values (?,?,?)", sorted(rows))
+
+
 def sync():
     if not token():
         sys.exit("No Typeform token. Set $env:TYPEFORM_API_TOKEN first.")
@@ -129,6 +145,8 @@ def sync():
         for it in items:
             k = ingest_response(conn, year, survey, fid, it)
             tally[k] = tally.get(k, 0) + 1
+        try: save_choices(conn, fid)
+        except requests.RequestException as e: print("options not refreshed:", type(e).__name__)
         conn.commit()
         print("%d survey %d: fetched %d -> %s" % (year, survey, len(items), tally or "nothing new"))
     conn.close()
