@@ -133,7 +133,7 @@ function render(){
   <ul class="key"><li style="--c:var(--uk)"><i></i>UK &amp; Ireland</li><li style="--c:var(--us)"><i></i>USA &amp; Canada</li><li style="--c:var(--eu)"><i></i>Mainland Europe</li><li style="--c:var(--none)"><i></i>Elsewhere or not sure</li></ul>
   <div class="two">${bars('Dream university',unis,B,{show:14,color:region})}
   <div class="stack">${bars('Study destination',pairs(d.destination_distribution,'destination'),B,{color:region})}</div></div>
-  <div style="margin-top:56px">${tree("Bootcampers' field of study",pairs(d.field_distribution,'field'))}</div></div></section>`}
+  <div style="margin-top:56px"><div class="narrow">${bars("Bootcampers' field of study",pairs(d.field_distribution,'field'),B,{show:12})}</div><div class="broad">${tree("Bootcampers' field of study",pairs(d.field_distribution,'field'))}</div></div></div></section>`}
   else h+=`<section><div class="in"><h2>No bootcamper plans yet</h2></div></section>`;
   h=`<div class="panel" role="tabpanel" id="p1" aria-labelledby="t1">${h}</div>`;
 
