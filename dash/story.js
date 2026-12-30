@@ -58,15 +58,15 @@ const STAGE=(()=>{
        ...(!onMap?[]:[{bg:'ink',h:`${pct(capN,A)} live in the Helsinki region`,more:homes(cities,A),f:()=>finland(cities,A)}]),
        ...(!dest.length||grouped(dest[0][0])?[]:[{bg:'white',h:unsure?`"Not sure" is bootcampers' most common study destination`:`Bootcampers' top study destination is ${esc(dest[0][0])}`,f:()=>{const m=dest.slice(0,wide()?7:4),r=sum(dest.slice(m.length));const g=m.map(x=>({n:x[1],l:x[0].replace(' / Anywhere abroad',''),c:()=>RC[region(x[0])]}));if(r)g.push({n:r,l:'Others',c:()=>NOc});return stacks(g,box(),34)}}])];
     }else if(tab===2&&!P.fresh){
-      scenes=[{bg:'ink',h:`No Survey 2 data for ${span(a,b)}`,f(){const g=grid(B,box(),58);return{t:g.p.map(p=>({x:p[0],y:p[1],r:g.s*.39,c:GREY,a:.35})),l:[]}}}];
+      scenes=[{bg:'gold',h:`No Survey 2 data for ${span(a,b)}`,f(){const g=grid(B,box(),58);return{t:g.p.map(p=>({x:p[0],y:p[1],r:g.s*.39,c:INK,a:.3})),l:[]}}}];
     }else if(tab===2&&!rep){
-      scenes=[{bg:'ink',h:`No Survey 2 replies for ${b} yet`,f(){const g=grid(B,box(),58);return{t:g.p.map(p=>({x:p[0],y:p[1],r:g.s*.39,c:GREY,a:.35})),l:[]}}}];
+      scenes=[{bg:'gold',h:`No Survey 2 replies for ${b} yet`,f(){const g=grid(B,box(),58);return{t:g.p.map(p=>({x:p[0],y:p[1],r:g.s*.39,c:INK,a:.3})),l:[]}}}];
     }else if(tab===2){
       const C=k=>{const c=s2.charts.find(x=>x.key===k)||{labels:[],values:[]},r=c.labels.map((l,i)=>[l,c.values[i]]),o=r.find(x=>/^Other \(single/.test(x[0]));return{r:r.filter(x=>x!==o),o:o?o[1]:0}};
       const can=s2.bootcampers_count-rep,later=s2.window?s2.window.upcoming:0,big=C('biggest_challenge'),dst=C('changed_destination'),uni=C('changed_universities'),lead=uni.r.filter(x=>x[1]===uni.r[0][1]).map(x=>x[0]);
       const g=(q,o)=>[...q.r.map((x,i)=>({n:x[1],l:x[0].replace('/',' / '),c:()=>i?WHITE:GOLD})),...(q.o?[{n:q.o,l:o,c:()=>GREY}]:[])];
       scenes=[
-       {bg:'ink',h:`${rep} of ${rep+can+later} bootcampers have replied`,f:()=>stacks([{n:rep,l:'Replied',c:()=>GOLD},{n:can,l:'Can reply now',c:()=>WHITE},{n:later,l:'Opens later',c:()=>GREY}],box(),56)},
+       {bg:'gold',h:`${rep} of ${rep+can+later} bootcampers have replied`,f:()=>stacks([{n:rep,l:'Replied',c:()=>INK},{n:can,l:'Can reply now',c:()=>WHITE},{n:later,l:'Opens later',c:()=>GREY}],box(),56)},
        ...(!big.r.length?[]:[{bg:'ink',h:`${esc(lower(big.r[0][0]))} is the most common challenge`,f:()=>stacks(g(big,'Other, once each'),box(),74)}]),
        ...(!dst.r.length?[]:[{bg:'ink',h:/^No$/i.test(dst.r[0][0])?`${dst.r[0][1]} of ${rep} haven't changed where they want to study`:`${esc(dst.r[0][0])} is the most common answer on changing destination`,f:()=>stacks(g(dst,'Something else'),box(),74)}]),
        ...(!lead.length?[]:[{bg:'ink',h:`${esc(list(lead))} ${lead.length>1?'are':'is'} considered most now`,f:()=>{const m=uni.r.slice(0,wide()?9:5),o=sum(uni.r.slice(m.length));return stacks([...m.map(x=>({n:x[1],l:x[0],c:()=>x[1]===uni.r[0][1]?GOLD:WHITE})),...(o?[{n:o,l:'Others',c:()=>GREY}]:[])],box(),64)}}])];
