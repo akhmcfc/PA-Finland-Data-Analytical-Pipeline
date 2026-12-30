@@ -31,7 +31,7 @@ const STAGE=(()=>{
   function blob(n,x,y,s){return Array.from({length:n},(_,i)=>{const r=n<2?0:.56*s*Math.sqrt(i+.5),a=i*2.39996;return[x+r*Math.cos(a),y+r*Math.sin(a)]})}
   const rad=(n,s)=>.56*s*Math.sqrt(n)+s*.5;
   function finland(cities,A){
-    const b=box(),k=Math.min((b.h-34)/MAP.h,b.w*.72/MAP.w),ox=b.x+(wide()?b.w*.06:0),oy=b.y+Math.max(0,(b.h-34-MAP.h*k)/2),sum0={};
+    const b=box(),k=Math.min((b.h-34)/MAP.h,b.w*.72/MAP.w),ox=b.x+(wide()?b.w*.16:0),oy=b.y+Math.max(0,(b.h-34-MAP.h*k)/2),sum0={};
     cities.forEach(([c,n])=>{const p=place(c);if(MAP.at[p])sum0[p]=(sum0[p]||0)+n});
     const g=Object.entries(sum0).sort((a,c)=>c[1]-a[1]).map(([c,n])=>({c,n,x:ox+MAP.at[c][0]*k,y:oy+MAP.at[c][1]*k}));
     const s=Math.max(2.6,Math.min(wide()?11:7,.1*MAP.h*k/(.56*Math.sqrt(g[0].n))));g.forEach(q=>q.r=rad(q.n,s)+1.5);
@@ -46,7 +46,7 @@ const STAGE=(()=>{
     if(off>0){blob(off,ax,ay,s).forEach(p=>t.push({x:p[0],y:p[1],r:s*.42,c:GREY,a:1}));l.push({x:ax,y:ay+rad(off,s)+z+6,s:off+' not on',b:1,z},{x:ax,y:ay+rad(off,s)+2*z+9,s:'the map',b:1,z})}
     return{t,l,land:{x:ox,y:oy,k}};
   }
-  const cap=(h,first)=>`<div class="cap"><div class="in"><div class="txt"><h2>${h}</h2>${first?'<a href="#main" data-skip>Skip to the charts</a>':''}</div></div></div>`;
+  const cap=(h,first,more)=>`<div class="cap${more?' has':''}"><div class="in"><div class="txt"><h2>${h}</h2>${more||''}${first?'<a href="#main" data-skip>Skip to the charts</a>':''}</div></div></div>`;
   const lower=s=>s.replace('/',' or ');
 
   function build(tab,P){
@@ -55,8 +55,8 @@ const STAGE=(()=>{
       const cities=pairs(d.cities,'city'),capN=sum(cities.filter(c=>CAPITAL.includes(c[0]))),onMap=sum(cities.filter(c=>MAP.at[place(c[0])])),dest=pairs(d.destination_distribution,'destination'),unsure=dest.length&&/^Not sure/.test(dest[0][0]);
       scenes=[
        {bg:'gold',h:`${A} students applied.<br>${B} got a place.`,f(){const g=grid(A,box());return{t:g.p.map((p,i)=>({x:p[0],y:p[1],r:g.s*.4,c:i<B?INK:WHITE,a:1})),l:[]}}},
-       ...(!onMap?[]:[{bg:'ink',h:`${pct(capN,A)} live in the Helsinki region`,f:()=>finland(cities,A)}]),
-       ...(!dest.length||grouped(dest[0][0])?[]:[{bg:'white',h:unsure?'"Not sure" is the most common destination':`${esc(dest[0][0])} is the top destination`,f:()=>{const m=dest.slice(0,wide()?7:4),r=sum(dest.slice(m.length));const g=m.map(x=>({n:x[1],l:x[0].replace(' / Anywhere abroad',''),c:()=>RC[region(x[0])]}));if(r)g.push({n:r,l:'Others',c:()=>NOc});return stacks(g,box(),34)}}])];
+       ...(!onMap?[]:[{bg:'ink',h:`${pct(capN,A)} live in the Helsinki region`,more:homes(cities,A),f:()=>finland(cities,A)}]),
+       ...(!dest.length||grouped(dest[0][0])?[]:[{bg:'white',h:unsure?`"Not sure" is bootcampers' most common study destination`:`Bootcampers' top study destination is ${esc(dest[0][0])}`,f:()=>{const m=dest.slice(0,wide()?7:4),r=sum(dest.slice(m.length));const g=m.map(x=>({n:x[1],l:x[0].replace(' / Anywhere abroad',''),c:()=>RC[region(x[0])]}));if(r)g.push({n:r,l:'Others',c:()=>NOc});return stacks(g,box(),34)}}])];
     }else if(tab===2&&!P.fresh){
       scenes=[{bg:'ink',h:`No Survey 2 data for ${span(a,b)}`,f(){const g=grid(B,box(),58);return{t:g.p.map(p=>({x:p[0],y:p[1],r:g.s*.39,c:GREY,a:.35})),l:[]}}}];
     }else if(tab===2&&!rep){
@@ -79,7 +79,7 @@ const STAGE=(()=>{
        {bg:'green',h:O.studying_abroad?`${O.studying_abroad} ${O.studying_abroad===1?'says they are':'say they are'} studying abroad now`:'None report studying abroad yet',f(){const g=grid(N,box(),58),big=O.studying_abroad?grid(O.studying_abroad,box(),wide()?190:110):null;return{t:g.p.map((p,i)=>big&&i<O.studying_abroad?{x:big.p[i][0],y:big.p[i][1],r:big.s*.42,c:GOLD,a:1}:{x:p[0],y:p[1],r:g.s*.12,c:MIST,a:.3}),l:[]}}}];
       if(F)scenes.push({bg:'ink',h:F.rate?`${F.span} acceptance rate: ${F.rate}`:F.responses?`${F.responses} of ${F.bootcampers} have replied to Survey 3`:`${F.span} results are still to come`,f(){const g=grid(F.bootcampers,box(),74);return{t:g.p.map((p,i)=>({x:p[0],y:p[1],r:g.s*.39,c:kind(i,{with_offer:F.done?F.with_offer:0,responses:F.responses})||MIST,a:i<F.responses?1:.4})),l:[]}}});
     }
-    $('caps').innerHTML=scenes.map((s,i)=>cap(s.h,!i)).join('');cur=-1;track();
+    $('caps').innerHTML=scenes.map((s,i)=>cap(s.h,!i,s.more)).join('');cur=-1;track();
   }
   function go(i){
     cur=i;const s=scenes[i],o=s.f();[...$('caps').children].forEach((c,k)=>c.classList.toggle('now',k===i));
@@ -126,7 +126,7 @@ const STAGE=(()=>{
   story.addEventListener('click',e=>{if(calm.matches||e.target.closest('a'))return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;dots.forEach(q=>{const dx=q.x-x,dy=q.y-y,v=Math.hypot(dx,dy)||1,f=Math.max(0,1-v/420)*34;q.vx+=dx/v*f;q.vy+=dy/v*f});kick()});
   new IntersectionObserver(e=>{inView=e[0].isIntersecting;if(inView)kick()}).observe(cv);
   document.fonts&&document.fonts.ready.then(()=>{if(cur>=0)go(cur)});
-  return{build(t,P){size();build(t,P)},get info(){return{cur,n:scenes.length,shown:dots.filter(q=>q.t.a>0).length,labels:labels.map(l=>l.s),inside:dots.every(q=>!q.t.a||(q.t.x>=0&&q.t.x<=W&&q.t.y>=0&&q.t.y<=H)),home:dots.every(q=>!q.t.a||Math.hypot(q.x-q.t.x,q.y-q.t.y)<1.5),apart:(()=>{const v=dots.filter(q=>q.t.a>.5&&q.t.r>2);return v.every((p,i)=>{for(let k=i+1;k<v.length;k++)if(Math.hypot(p.t.x-v[k].t.x,p.t.y-v[k].t.y)<(p.t.r+v[k].t.r)*.8)return false;return true})})(),lab:labels.every(l=>l.y>8&&l.y<H)}},go,settle(){for(let i=0;i<400;i++)frame(last+16.7);cancelAnimationFrame(raf);raf=0}};
+  return{build(t,P){size();build(t,P)},get info(){return{cur,n:scenes.length,shown:dots.filter(q=>q.t.a>0).length,labels:labels.map(l=>l.s),inside:dots.every(q=>!q.t.a||(q.t.x>=0&&q.t.x<=W&&q.t.y>=0&&q.t.y<=H)),home:dots.every(q=>!q.t.a||Math.hypot(q.x-q.t.x,q.y-q.t.y)<1.5),apart:(()=>{const v=dots.filter(q=>q.t.a>.5&&q.t.r>2);return v.every((p,i)=>{for(let k=i+1;k<v.length;k++)if(Math.hypot(p.t.x-v[k].t.x,p.t.y-v[k].t.y)<(p.t.r+v[k].t.r)*.8)return false;return true})})(),left:Math.min(...labels.map(l=>{cx.font=`${l.b?800:500} ${l.z}px "Schibsted Grotesk","Segoe UI",sans-serif`;const w=cx.measureText(l.s).width;return l.x-(l.al==='left'?0:l.al==='right'?w:w/2)})),low:Math.max(0,...labels.map(l=>l.y+4),...dots.filter(q=>q.t.a>0).map(q=>q.t.y+q.t.r)),lab:labels.every(l=>l.y>8&&l.y<H)}},go,settle(){for(let i=0;i<400;i++)frame(last+16.7);cancelAnimationFrame(raf);raf=0}};
 })();
 /* charts below the story grow in as they arrive */
 const GROW=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('pre');GROW.unobserve(e.target)}}),{threshold:.12});

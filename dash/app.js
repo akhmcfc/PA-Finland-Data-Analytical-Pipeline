@@ -41,6 +41,8 @@ function map(cities,A){
     return `<g data-at="${esc(c)}" class="${hit?'small':''}"><circle cx="${x}" cy="${y}" r="${R.toFixed(1)}"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${c===HR?'middle':left?'end':'start'}">${esc(c)} ${n}</text><title>${esc(c)}: ${n} of ${A} applicants (${pct(n,A)})</title></g>`});
   return `<div class="map"><svg viewBox="0 -4 ${MAP.w} ${MAP.h+44}" role="img" aria-label="Map of Finland with a circle for each city, sized by applicants. ${esc(r.slice(0,4).map(x=>x[0]+' '+x[1]).join(', '))}."><path d="${MAP.d}"/>${g.join('')}</svg></div>`;
 }
+/* the ten biggest home cities, everyone else in one last row */
+function homes(cities,A,o={}){const r=cities.filter(c=>c[0]!=='Not specified').slice(0,10);return bars('Home city',r,A,{show:10,rest:Math.max(0,A-sum(r)),...o})}
 const dots=n=>`<span class="d" aria-hidden="true">${'<i></i>'.repeat(n)}</span>`;
 const TITLES={biggest_challenge:'Biggest challenge',changed_destination:'Changed destination',changed_universities:'Universities considered now',changed_major:'Majors considered now',resources_used:'Resources used'};
 const units=c=>!c.rows.length?`<p class="foot">${c.o?'No repeated answers yet.':'No answers yet.'}</p>`:`<ul class="units">${c.rows.map(r=>`<li><span>${brk(r[0])}</span>${dots(r[1])}<b>${r[1]}</b></li>`).join('')}</ul>`;
@@ -101,11 +103,11 @@ function freshPanel(F,basic){
 }
 /* More than one year: no survey tabs, just the totals, offers by year and the five basic charts. */
 function basics(P){
-  const {d,past,fresh}=P,A=d.applicants_count,B=d.bootcampers_count,cities=pairs(d.cities,'city'),shown=cities.filter(c=>c[0]!=='Not specified').slice(0,10);
+  const {d,past,fresh}=P,A=d.applicants_count,B=d.bootcampers_count,cities=pairs(d.cities,'city');
   const unis=pairs(d.dream_universities,'university').filter(u=>!JUNK.includes(u[0]));
   return (past?`<section><div class="in">${outcomes(past,'Past offers, '+P.pastSpan)}</div></section>`:'')+(fresh?freshPanel(fresh,true):'')
   +`<section><div class="in"><h2>Applicants</h2>
-  <div class="two">${map(cities,A)}<div class="stack">${bars('Home city',shown,A,{show:10,rest:Math.max(0,A-sum(shown)),map:true})}${bars('Top 10 high schools',pairs(d.high_schools,'school').slice(0,10),A,{show:10})}</div></div></div></section>
+  <div class="two">${map(cities,A)}<div class="stack">${homes(cities,A,{map:true})}${bars('Top 10 high schools',pairs(d.high_schools,'school').slice(0,10),A,{show:10})}</div></div></div></section>
   <section><div class="in"><h2>Bootcampers' plans</h2>
   <div class="two">${bars('Dream universities',unis,B,{show:14,color:region})}<div class="stack">${bars('Study destination',pairs(d.destination_distribution,'destination'),B,{color:region})}${bars('Field of study',pairs(d.field_distribution,'field'),B)}</div></div>
   <ul class="key"><li style="--c:var(--uk)"><i></i>UK &amp; Ireland</li><li style="--c:var(--us)"><i></i>USA &amp; Canada</li><li style="--c:var(--eu)"><i></i>Mainland Europe</li><li style="--c:var(--none)"><i></i>Elsewhere or not sure</li></ul></div></section>`;
@@ -119,19 +121,19 @@ function render(){
   const tab=(i,w,q)=>`<button type="button" role="tab" id="t${i}" aria-controls="p${i}" aria-selected="${i===TAB}" tabindex="${i===TAB?0:-1}"><span class="n" aria-hidden="true">${i}</span><b>Survey ${i}</b><span class="w">${w}</span><span class="q">${q}</span></button>`;
   $('tabs').innerHTML=tab(1,'Before the bootcamp',A+' applicants')+tab(2,'During applications',!live?'From '+LIVE:s2.responses_count?s2.responses_count+' of '+s2.bootcampers_count+' replied':'No replies yet')+tab(3,'After offers',H?H.with_offer+' past offers':P.fresh&&P.fresh.responses?P.fresh.responses+' replied':'No replies yet');
 
-  const cap=sum(cities.filter(c=>CAPITAL.includes(c[0]))),named=cities.filter(c=>c[0]!=='Not specified'),shown=named.slice(0,10);
+  /* home cities are in the animated map above; they are only repeated here if that map has nothing to show */
+  const mapped=cities.some(c=>MAP.at[place(c[0])]);
   let h=`
-  <section id="applied"><div class="in"><h2>Where applicants come from</h2>
-  <div class="two">${map(cities,A)}<div class="stack">${bars('Home city',shown,A,{show:10,rest:Math.max(0,A-sum(shown)),map:true})}</div></div>
-  <div style="margin-top:56px" class="schools">${vcols('Top 10 high schools',pairs(d.high_schools,'school').slice(0,10).map(x=>({l:x[0],n:x[1],c:'var(--amber)'})),{base:A})}</div></div></section>`;
-  const reg=k=>sum(unis.filter(u=>region(u[0])===k)),regs=[['UK & Ireland','--uk'],['USA & Canada','--us'],['Mainland Europe','--eu']].map(x=>({l:x[0],n:reg(x[1]),c:`var(${x[1]})`})),topReg=[...regs].sort((x,y)=>y.n-x.n)[0],mentions=regs.reduce((x,y)=>x+y.n,0);
+  <section id="applied"><div class="in"><h2>Where applicants go to school</h2>
+  ${mapped||!cities.length?'':`<div style="margin-top:40px">${homes(cities,A)}</div>`}
+  <div style="margin-top:40px" class="schools">${vcols('Top 10 high schools',pairs(d.high_schools,'school').slice(0,10).map(x=>({l:x[0],n:x[1],c:'var(--amber)'})),{base:A})}</div></div></section>`;
 
   if(unis.length&&!grouped(unis[0][0])){const lead=unis.filter(u=>u[1]===unis[0][1]&&!grouped(u[0])).map(u=>u[0]),many=lead.length>1;
-  h+=`<section id="plans"><div class="in"><h2>${esc(list(lead))} ${many?'are the top dream universities':'is the top dream university'}</h2>
+  h+=`<section id="plans"><div class="in"><h2>Bootcampers' top dream ${many?'universities are':'university is'} ${esc(list(lead))}</h2>
   <ul class="key"><li style="--c:var(--uk)"><i></i>UK &amp; Ireland</li><li style="--c:var(--us)"><i></i>USA &amp; Canada</li><li style="--c:var(--eu)"><i></i>Mainland Europe</li><li style="--c:var(--none)"><i></i>Elsewhere or not sure</li></ul>
   <div class="two">${bars('Dream university',unis,B,{show:14,color:region})}
-  <div class="stack">${donut('Where the dream universities are',regs,pct(topReg.n,mentions),topReg.l)}${bars('Study destination',pairs(d.destination_distribution,'destination'),B,{color:region})}</div></div>
-  <div style="margin-top:56px">${tree('Field of study',pairs(d.field_distribution,'field'))}</div></div></section>`}
+  <div class="stack">${bars('Study destination',pairs(d.destination_distribution,'destination'),B,{color:region})}</div></div>
+  <div style="margin-top:56px">${tree("Bootcampers' field of study",pairs(d.field_distribution,'field'))}</div></div></section>`}
   else h+=`<section><div class="in"><h2>No bootcamper plans yet</h2></div></section>`;
   h=`<div class="panel" role="tabpanel" id="p1" aria-labelledby="t1">${h}</div>`;
 
