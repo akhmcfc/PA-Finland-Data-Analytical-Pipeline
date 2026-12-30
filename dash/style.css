@@ -117,23 +117,23 @@ h3{font-size:1.1rem;font-weight:700;margin-bottom:12px}
 .cap{min-height:calc(100vh - var(--bar,72px));min-height:calc(100svh - var(--bar,72px));display:flex;align-items:center}
 .cap+.cap{margin-top:35vh}
 .cap .in{width:100%}
-.cap .txt{max-width:min(35vw,470px);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.8,.2,1);opacity:0;transform:translateY(28px)}
-.cap.now .txt{opacity:1;transform:none}
-.cap h1,.cap h2{font-size:clamp(2rem,4.1vw,3.7rem);line-height:1.03;letter-spacing:-.035em;font-weight:800;max-width:none;padding:0;text-wrap:balance}
-.cap p{font-size:1.12rem;padding-top:18px}
-.cap a{pointer-events:auto;display:inline-block;margin-top:22px;color:inherit;font-weight:700;text-underline-offset:5px;text-decoration-thickness:2px;padding:10px 0}
+.txt{max-width:min(35vw,470px);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.8,.2,1);opacity:0;transform:translateY(28px)}
+.txt.now{opacity:1;transform:none}
+.txt h1,.txt h2{font-size:clamp(2rem,4.1vw,3.7rem);line-height:1.03;letter-spacing:-.035em;font-weight:800;max-width:none;padding:0;text-wrap:balance}
+.txt p{font-size:1.12rem;padding-top:18px}
+.txt a{pointer-events:auto;display:inline-block;margin-top:22px;color:inherit;font-weight:700;text-underline-offset:5px;text-decoration-thickness:2px;padding:10px 0}
 /* home cities beside the animated map */
-.cap.has{--soft:#B4BDC6}.cap.has .txt{max-width:min(33vw,420px)}
-.cap.has h2{font-size:clamp(1.8rem,3.2vw,2.9rem);margin-bottom:22px}
-.cap.has h3{margin-bottom:6px}
-.cap .rows li{grid-template-columns:minmax(0,8.5em) minmax(30px,1fr) 2.2em 3em;padding:3px 0;margin:0}
-.cap .rows li:hover{background:none}
-.cap .rows i{height:12px;background:var(--gold);transform:scaleX(0);transform-origin:0 50%;transition:transform .9s cubic-bezier(.2,.8,.2,1) .25s}
-.cap .rows .rest i{background:#7D8994}
-.cap.now .rows i{transform:none}
-@media(max-width:820px){.cap.has .txt{max-width:none}.cap.has h2{font-size:clamp(1.4rem,6vw,2rem);margin-bottom:10px}.cap.has h3{display:none}
-.cap .rows{columns:2;column-gap:22px}.cap .rows li{grid-template-columns:minmax(0,1fr) 2em 2.6em;gap:6px;break-inside:avoid;font-size:.85rem;padding:2px 0}.cap .rows i{display:none}}
-@media(prefers-reduced-motion:reduce){.cap .rows i{transition:none}}
+.txt.has{--soft:#B4BDC6}.txt.has{max-width:min(33vw,420px)}
+.txt.has h2{font-size:clamp(1.8rem,3.2vw,2.9rem);margin-bottom:22px}
+.txt.has h3{margin-bottom:6px}
+.txt .rows li{grid-template-columns:minmax(0,8.5em) minmax(30px,1fr) 2.2em 3em;padding:3px 0;margin:0}
+.txt .rows li:hover{background:none}
+.txt .rows i{height:12px;background:var(--gold);transform:scaleX(0);transform-origin:0 50%;transition:transform .9s cubic-bezier(.2,.8,.2,1) .25s}
+.txt .rows .rest i{background:#7D8994}
+.txt.now .rows i{transform:none}
+@media(max-width:820px){.txt.has{max-width:none}.txt.has h2{font-size:clamp(1.4rem,6vw,2rem);margin-bottom:10px}.txt.has h3{display:none}
+.txt .rows{columns:2;column-gap:22px}.txt .rows li{grid-template-columns:minmax(0,1fr) 2em 2.6em;gap:6px;break-inside:avoid;font-size:.85rem;padding:2px 0}.txt .rows i{display:none}}
+@media(prefers-reduced-motion:reduce){.txt .rows i{transition:none}}
 #main{position:relative;background:#fff}
 #main .pre i,#main .pre .vc i{transition:none}
 .grow .rows i{transform-origin:0 50%;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
@@ -144,9 +144,9 @@ h3{font-size:1.1rem;font-weight:700;margin-bottom:12px}
 .grow.pre .vcols i{transform:scaleY(0)}
 .grow .donut svg{transition:transform 1s cubic-bezier(.2,.8,.2,1)}.grow.pre .donut svg{transform:rotate(-120deg) scale(.6)}
 @media(max-width:820px){
-.cap{align-items:flex-end;padding-bottom:26px}.cap .txt{max-width:none}
-.cap h1,.cap h2{font-size:clamp(1.65rem,7.4vw,2.3rem)}.cap p{font-size:1rem;padding-top:10px}.cap a{margin-top:6px}}
-@media(prefers-reduced-motion:reduce){.story,.cap .txt,.grow *{transition:none!important}}
+.txt{max-width:none}
+.txt h1,.txt h2{font-size:clamp(1.65rem,7.4vw,2.3rem)}.txt p{font-size:1rem;padding-top:10px}.txt a{margin-top:6px}}
+@media(prefers-reduced-motion:reduce){.story,.txt,.grow *{transition:none!important}}
 
 /* year dropdowns and summary */
 .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:28px 40px;margin-top:32px}
@@ -171,5 +171,23 @@ h3{font-size:1.1rem;font-weight:700;margin-bottom:12px}
 .sum li:last-child:nth-child(odd){grid-column:1/-1}section{padding-block:44px}.two{gap:40px;margin-top:28px}}
 @media(min-width:821px) and (max-width:1100px){.top .in{flex-wrap:wrap}}
 /* phones held sideways */
-@media(min-width:821px) and (max-height:500px){.cap h2,.cap.has h2{font-size:1.6rem;margin-bottom:8px}.cap.has h3,.cap .rows i{display:none}
-.cap .rows{columns:2;column-gap:22px}.cap .rows em{display:none}.cap .rows li{grid-template-columns:minmax(0,1fr) 1.8em;gap:4px;break-inside:avoid;font-size:.8rem;padding:1px 0}}
+@media(min-width:821px) and (max-height:500px){.txt h2,.txt.has h2{font-size:1.6rem;margin-bottom:8px}.txt.has h3,.txt .rows i{display:none}
+.txt .rows{columns:2;column-gap:22px}.txt .rows em{display:none}.txt .rows li{grid-template-columns:minmax(0,1fr) 1.8em;gap:4px;break-inside:avoid;font-size:.8rem;padding:1px 0}}
+/* phones, either way up: the heading is pinned and fades in place, the chart below it changes */
+.heads{position:absolute;inset:0;pointer-events:none}
+.pin .heads .txt{position:absolute;top:20px;left:5%;right:5%;max-width:none;transform:none;transition:opacity .16s ease}
+.pin .heads .txt:not(.now){visibility:hidden;transition:opacity .16s ease,visibility 0s .16s}
+.pin .heads .txt.now{transition:opacity .4s ease .16s}
+.pin .txt a{display:block;width:max-content;padding:8px 0 0}
+.story.pin{transition:background-color .5s ease,color .3s ease}
+.pin .cap{min-height:0;height:70vh;height:70svh;margin:0;padding:0}
+.pin .caps{padding-bottom:calc(100vh - var(--bar,72px));padding-bottom:calc(100svh - var(--bar,72px))}
+@media(min-width:821px){.pin .heads .txt{top:50%;transform:translateY(-50%);left:var(--pad);right:auto;width:33vw}}
+@media(prefers-reduced-motion:reduce){.pin .heads .txt,.pin .heads .txt.now{transition:none}}
+/* phone filters: the view gets its own line for a year range, so every word fits its box */
+@media(max-width:560px){.years{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) auto;gap:10px}
+.years:has(#gFrom:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.years:has(#gFrom:not([hidden])) label:first-child{grid-column:1/-1}
+.years:has(#gYear[hidden]):has(#gFrom[hidden]){grid-template-columns:minmax(0,1fr) auto}
+.years select{padding:6px 30px 6px 12px;background-position:right 11px center}}
+@media(max-width:350px){.years{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.years:has(#gYear[hidden]):has(#gFrom[hidden]){grid-template-columns:minmax(0,1fr)}
+.years:not(:has(#gFrom:not([hidden]))) #reset{grid-column:1/-1;justify-self:start;padding-left:0}}
